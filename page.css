@@ -341,7 +341,7 @@ hr.rule { border: none; border-top: 1px solid var(--rule-1); margin: 3rem 0; }
   max-width: 60ch; margin: -1.2rem 0 2rem;
 }
 
-/* Shared media frame: bracket corners, contained zoom on hover */
+/* Shared media frame */
 .media {
   position: relative;
   display: block;
@@ -352,15 +352,7 @@ hr.rule { border: none; border-top: 1px solid var(--rule-1); margin: 3rem 0; }
 .media img {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: center top;
-  transition: transform .7s cubic-bezier(.2,.8,.2,1), filter .4s ease;
 }
-.media::before, .media::after {
-  content: ''; position: absolute; width: 15px; height: 15px;
-  opacity: 0; transition: opacity .3s ease; z-index: 2; pointer-events: none;
-}
-.media::before { top: 7px; left: 7px; border-top: 1.5px solid var(--terra); border-left: 1.5px solid var(--terra); }
-.media::after  { bottom: 7px; right: 7px; border-bottom: 1.5px solid var(--terra); border-right: 1.5px solid var(--terra); }
-
 /* Index numeral, sitting over the top edge of the frame */
 .num {
   font-family: var(--serif);
@@ -431,98 +423,41 @@ hr.rule { border: none; border-top: 1px solid var(--rule-1); margin: 3rem 0; }
 .item-links a.lead:visited { color: var(--ink-3); border-color: var(--rule-1); }
 .toc-list a:visited { color: var(--ink-3); }
 
-/* ─── Featured rows ─── */
-.feature {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 3rem;
-  align-items: center;
-  padding: 1.7rem 0 2.4rem;
-  border-top: 1px solid var(--rule-1);
-}
-.feature--flip .feature-media { order: 2; }
-.feature .media { aspect-ratio: 3 / 2; }
-.feature:hover .media img { transform: scale(1.035); }
-.feature:hover .media::before, .feature:hover .media::after { opacity: 1; }
-.feature:hover .item-title a { color: var(--terra-text); }
-.feature:hover .num { color: var(--terra); }
-.feature-head { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 0.6rem; }
-.feature .item-title { font-size: clamp(1.6rem, 2.6vw, 2.15rem); }
-.feature .item-desc { font-size: 1.06rem; }
+/* ─── Work tiles ───
+   Every project is the same tile: the picture at rest, its text over the top on
+   hover or keyboard focus. Text too long for the tile scrolls inside it. */
+.wrap--wide { max-width: 1320px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { position: relative; background: var(--paper-1); border: 1px solid var(--rule-1); }
+.tile .media { aspect-ratio: 4 / 3; border: 0; }
+/* Posters and maps carry their own titles, so nothing is ever cropped */
+.tile .media img, .tile .media svg { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 
-/* ─── Card grid ─── */
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 2.4rem 2rem;
-  padding-top: 2.4rem;
-  border-top: 1px solid var(--rule-1);
-}
-/* Cards are flex columns so the link row sits on one line across the row,
-   however long the descriptions run. */
-.card { display: flex; flex-direction: column; }
-.card .media { aspect-ratio: 4 / 3; margin-bottom: 0.9rem; }
-.card .item-links { margin-top: auto; padding-top: 0.85rem; }
-.card:hover .media img { transform: scale(1.05); }
-.card:hover .media::before, .card:hover .media::after { opacity: 1; }
-.card:hover .item-title a { color: var(--terra-text); }
-.card:hover .num { color: var(--terra); }
-/* The head row carries a numeral, a kicker, and a tag. Every org name through
-   entry eleven left room for all three on one line, but a long one squeezes the
-   kicker into a stacked column and drops that card's title below its neighbours'.
-   Wrapping sends the tag to its own line instead, and only engages on a row that
-   genuinely does not fit, so the shorter heads are untouched. */
-.card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; row-gap: 0.4rem; margin-bottom: 0.4rem; }
-.card .num { font-size: 1.5rem; }
-.card .item-title { font-size: 1.22rem; }
-.card .item-desc { font-size: 0.94rem; }
+.tile-body { padding: 14px 16px; background: var(--paper-1); }
+.tile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 0.5rem; }
+.tile .num { font-size: 2.1rem; }
+.tile .item-title { font-size: 1.05rem; }
+.tile .item-desc, .tile .item-method { font-size: 0.85rem; line-height: 1.45; margin: 0.4rem 0 0; }
+.tile .item-links { margin-top: 0.6rem; }
+.tile:hover .num { color: var(--terra); }
+.tile:hover .item-title a { color: var(--terra-text); }
 
-/* A designed sheet is not a photograph, so it is matted and shown whole, the
-   same rule the cartography plates use. Cropping one cuts its own headline. */
-.card--sheet .media {
-  padding: 12px;
-  background: var(--paper-2);
+/* Touch screens have no hover, so there the text simply sits under the picture */
+@media (hover: hover) and (min-width: 821px) {
+  .tile-body {
+    position: absolute; inset: 0; overflow-y: auto;
+    background: var(--paper-glass);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .tile:hover .tile-body, .tile:focus-within .tile-body { opacity: 1; pointer-events: auto; }
+  /* The text covers the picture, so the title's link takes over the whole tile */
+  .tile .item-title a::after { content: ''; position: absolute; inset: 0; }
+  .tile .item-links { position: relative; z-index: 1; }
+  .tile .details { display: none; }
 }
-.card--sheet .media img { object-fit: contain; object-position: center center; }
-.card--sheet:hover .media img { transform: none; }
-.card--sheet:hover .media { background: #e5d8ba; }
-.card--sheet .media { transition: background .3s ease; }
-
-/* ─── Cartography plates ─── */
-.plates {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 2.6rem 2.2rem;
-  padding-top: 2.4rem;
-  border-top: 1px solid var(--rule-1);
-}
-/* Map sheets are shown whole rather than cropped, matted on the paper tone
-   so they read as mounted plates instead of thumbnails. */
-.plate .media {
-  aspect-ratio: 16 / 10;
-  margin-bottom: 1rem;
-  padding: 14px;
-  background: var(--paper-2);
-}
-.plate .media { transition: background .3s ease; }
-.plate .media img { object-fit: contain; object-position: center center; }
-/* No zoom on a map sheet. Scaling it resamples the exact craft being judged. */
-.plate:hover .media { background: #e5d8ba; }
-.plate:hover .media::before, .plate:hover .media::after { opacity: 1; }
-.plate:hover .item-title a { color: var(--terra-text); }
-.plate:hover .num { color: var(--terra); }
-.plate .item-title { font-size: 1.32rem; }
-.plate .item-desc { font-size: 0.94rem; }
-
-@media (min-width: 1000px) {
-  .plates--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-/* A poster in a featured row is matted and shown whole, like the map plates */
-.feature--sheet .media { padding: 14px; transition: background .3s ease; }
-.feature--sheet .media img { object-fit: contain; object-position: center center; }
-.feature--sheet:hover .media { background: #e5d8ba; }
-.feature--sheet:hover .media img { transform: none; }
+@media (max-width: 1000px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
 
 /* Pages from inside a plan book, shown under its entry */
 .details { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.9rem; }
@@ -551,41 +486,6 @@ hr.rule { border: none; border-top: 1px solid var(--rule-1); margin: 3rem 0; }
   color: var(--ink-1); background: none; border: 0; text-decoration: none;
 }
 .zoom form a:hover, .zoom button:hover { color: var(--terra-text); }
-
-/* ─── The site itself, entry eleven ─── */
-.colophon {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 3rem;
-  align-items: center;
-  padding: 2.4rem 0;
-  border-top: 1px solid var(--rule-1);
-  text-decoration: none;
-  color: inherit;
-}
-.colophon-art {
-  border: 1px solid var(--rule-1);
-  overflow: hidden;
-  position: relative;
-  background: var(--paper-2);
-}
-.colophon-art svg { display: block; width: 100%; height: auto; }
-.colophon-art::before, .colophon-art::after {
-  content: ''; position: absolute; width: 15px; height: 15px;
-  opacity: 0; transition: opacity .3s ease;
-}
-.colophon-art::before { top: 7px; left: 7px; border-top: 1.5px solid var(--terra); border-left: 1.5px solid var(--terra); }
-.colophon-art::after { bottom: 7px; right: 7px; border-bottom: 1.5px solid var(--terra); border-right: 1.5px solid var(--terra); }
-.colophon:hover .colophon-art::before,
-.colophon:hover .colophon-art::after { opacity: 1; }
-.colophon:hover .item-title a { color: var(--terra-text); }
-.colophon:hover .num { color: var(--terra); }
-.colophon .item-title { font-size: clamp(1.5rem, 2.4vw, 1.95rem); }
-.colophon .item-desc { font-size: 1.06rem; }
-
-@media (max-width: 880px) {
-  .colophon { grid-template-columns: 1fr; gap: 1.4rem; }
-}
 
 /* ─── Closing call to action ─── */
 .cta-band {
@@ -619,11 +519,6 @@ hr.rule { border: none; border-top: 1px solid var(--rule-1); margin: 3rem 0; }
 .cta-facts a:hover { color: var(--terra-text); border-color: var(--terra); }
 
 @media (max-width: 880px) {
-  .feature { grid-template-columns: 1fr; gap: 1.4rem; }
-  .feature--flip .feature-media { order: 0; }
-  .plates { grid-template-columns: 1fr; }
-  /* a poster needs height on a phone, or it lands as a postage stamp */
-  .plate .media { aspect-ratio: 4 / 3; }
   .page-head { grid-template-columns: 1fr; padding: 1.4rem 0 1rem; }
   .role { font-size: 0.68rem; letter-spacing: 0.16em; }
   .role .dot { margin: 0 0.35rem; }
@@ -835,9 +730,8 @@ ol.body-list li::before {
   .toc[open] summary::before, .toc summary { display: none; }
   .toc-list { columns: 2; }
   .wrap { max-width: none; padding: 0; }
-  .media, .colophon-art { border-color: #bbb; }
-  .feature, .colophon { break-inside: avoid; }
-  .card, .plate { break-inside: avoid; }
+  .tile { break-inside: avoid; border-color: #bbb; }
+  .tile-body { position: static; opacity: 1; background: none; }
   .item-links a::after { content: ' (' attr(href) ')'; font-family: var(--serif); text-transform: none; letter-spacing: 0; }
 }
 
